@@ -4,8 +4,8 @@ window.SEMANAS = [
     "semana": "2026-S48",
     "previsao": true,
     "rodada": "2026-11-27T00:00Z",
-    "avaliacao": false,
-    "comparacao": false
+    "avaliacao": true,
+    "comparacao": true
   },
   {
     "semana": "2026-S47",
