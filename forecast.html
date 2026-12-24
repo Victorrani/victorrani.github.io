@@ -288,7 +288,7 @@
     <!-- ================= PREVISÃO ================= -->
     <div id="painel-previsao">
         <section class="secao">
-            <h2>Acumulado de precipitação de 72 h</h2>
+            <h2 id="pv-titulo-total">Acumulado de precipitação de 72 h</h2>
             <figure class="fig-principal">
                 <div class="fig"><a id="pv-total-link" target="_blank" rel="noopener"><img id="pv-total" alt="Chuva prevista no fim de semana"></a></div>
             </figure>
@@ -522,6 +522,8 @@ function iniciar() {
     if (P) {
         var BP = "forecast/" + P.semana + "/";
         liga("pv-total", BP + P.total);
+        document.getElementById("pv-titulo-total").textContent = "Acumulado de precipitação de " + (P.alcance || 72) + " h";
+        if (P.nome) document.querySelectorAll(".periodo.rotina").forEach(function (el) { el.classList.remove("so-previsao"); el.hidden = true; });
         var jp = janelas(P);
         jp.forEach(function (j) { if (j.d.img) new Image().src = BP + j.d.img; });
         sel.previsao = seletor(document.getElementById("pv-dias"), document.getElementById("pv-controles"), jp, function (j) {
@@ -602,8 +604,8 @@ function iniciar() {
     // ---------- cabeçalho e abas ----------
     var NOME_ABA = { previsao: "Previsão", avaliacao: "Avaliação", comparacao: "Comparação" };
     function cabecalho(M, tipo) {
-        var sem = M.semana.split("-S");
-        document.getElementById("sobretitulo").textContent = NOME_ABA[tipo] + " · semana " + sem[1] + " de " + sem[0];
+        var w = (window.SEMANAS || []).filter(function (x) { return x.semana === M.semana; })[0] || {}, sem = M.semana.split("-S");
+        document.getElementById("sobretitulo").textContent = NOME_ABA[tipo] + " · " + (w.nome || M.nome || "semana " + sem[1] + " de " + sem[0]);
     }
     var atual = "previsao";
     function abre(n) {
@@ -631,7 +633,8 @@ function iniciar() {
     (window.SEMANAS || []).forEach(function (w) {
         var o = document.createElement("option"), r = new Date(w.rodada), sem = w.semana.split("-S");
         o.value = w.semana;
-        o.textContent = "Semana " + sem[1] + " · " + dm(r) + " a " + dm(new Date(r.getTime() + 48 * 3600e3)) + (w.avaliacao ? "" : " (sem avaliação)");
+        var fim = dm(new Date(r.getTime() + ((w.alcance || 72) - 24) * 3600e3));
+        o.textContent = (w.nome || "Semana " + sem[1]) + " · " + dm(r) + " a " + fim + (w.avaliacao || w.nome ? "" : " (sem avaliação)");
         ss.appendChild(o);
     });
     ss.value = esc.semana || "";
