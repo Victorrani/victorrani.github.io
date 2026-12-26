@@ -13,8 +13,8 @@ window.SEMANAS = [
     "rodada": "2026-12-24T00:00Z",
     "nome": "Natal 2026",
     "alcance": 48,
-    "avaliacao": false,
-    "comparacao": false
+    "avaliacao": true,
+    "comparacao": true
   },
   {
     "semana": "2026-S51",

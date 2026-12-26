@@ -310,7 +310,7 @@
             no campo, ponto a ponto (BIAS e RMSE); por limiares de chuva, na tabela de contingência (CSI, FBIAS e GSS);
             e por objetos (MODE), que compara posição, tamanho e intensidade dos núcleos de chuva forte.</p>
         <section class="secao">
-            <h2>Acumulado de precipitação de 72 h</h2>
+            <h2 id="av-titulo-total">Acumulado de precipitação de 72 h</h2>
             <div class="dupla">
                 <figure><div class="rotulo-painel">Previsão · MONAN</div><div class="fig"><a id="av-tp-link" target="_blank" rel="noopener"><img id="av-tp" alt="Total previsto"></a></div></figure>
                 <figure><div class="rotulo-painel" id="rot-obs-total">Observado</div><div class="fig"><a id="av-to-link" target="_blank" rel="noopener"><img id="av-to" alt="Total observado"></a></div></figure>
@@ -385,7 +385,7 @@
                 <div class="cp-cartao">
                     <div class="cp-barra">
                         <div class="cp-troca" id="cp-modo" role="group" aria-label="Período">
-                            <button type="button" data-m="total" class="ativo">Total 72 h</button>
+                            <button type="button" data-m="total" class="ativo" id="cp-bt-total">Total 72 h</button>
                             <button type="button" data-m="6h">6 em 6 h</button>
                         </div>
                         <label>Esquerda <select id="cp-sel-esq"></select></label>
@@ -535,6 +535,7 @@ function iniciar() {
     // ---------- avaliação ----------
     if (A) {
         var BA = "forecast/" + A.semana + "/", E = A.estatisticas, fonte = (E && E.fonte_obs) || "IMERG";
+        document.getElementById("av-titulo-total").textContent = "Acumulado de precipitação de " + alcanceDe(A.semana) + " h";
         document.getElementById("rot-obs-total").textContent = "Observado · " + fonte;
         document.getElementById("rot-obs-6h").textContent = "Observado · " + fonte;
         liga("av-tp", BA + A.total.prev); liga("av-to", BA + A.total.obs);
@@ -646,10 +647,16 @@ function iniciar() {
 // Aba Comparação: IMERG × modelos (dados do 8.comparacao_site.py)
 // Leaflet, Plotly e os dados só são baixados quando a aba é aberta.
 // =====================================================================================
+function alcanceDe(semana) {
+    var w = (window.SEMANAS || []).filter(function (x) { return x.semana === semana; })[0];
+    return (w && w.alcance) || 72;
+}
 function carregaScript(src) {
     return new Promise(function (ok, erro) { var el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = erro; document.body.appendChild(el); });
 }
 function carregaComparacao(semana) {
+    window.FC_ALC_CP = alcanceDe(semana);
+    document.getElementById("cp-bt-total").textContent = "Total " + window.FC_ALC_CP + " h";
     var ctl = { janela: null, ant: function () { if (ctl.janela) ctl.janela(-1); }, prox: function () { if (ctl.janela) ctl.janela(1); } };
     var css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(css);
     Promise.all([
@@ -737,7 +744,7 @@ async function montaComparacao(D, BASE, B, ctl) {
     // ---------- legenda ----------
     function legenda(seis) {
         var cores = seis ? D.cores_6h : D.cores_total, niv = seis ? D.niveis_6h : D.niveis_total;
-        $("cp-rot-legenda").textContent = seis ? "Chuva em 6 h (mm)" : "Chuva acumulada em 72 h (mm)";
+        $("cp-rot-legenda").textContent = seis ? "Chuva em 6 h (mm)" : "Chuva acumulada em " + (window.FC_ALC_CP || 72) + " h (mm)";
         $("cp-classes").innerHTML = cores.map(function (c) { return '<div style="background:' + c + '"></div>'; }).join("");
         $("cp-marcas").innerHTML = niv.map(function (n) { return "<span>" + n + "</span>"; }).join("");
     }
@@ -810,7 +817,7 @@ async function montaComparacao(D, BASE, B, ctl) {
         onAdd: function () { this.div = L.DomUtil.create("div", "cp-leitura"); this.limpa(); return this.div; },
         limpa: function () { this.div.innerHTML = '<span class="vazio">Passe o mouse no mapa</span>'; },
         mostra: function (lat, lon) {
-            var h = '<div class="pos">' + pos(lat, lon) + (janela < 0 ? " · 72 h" : " · 6 h até " + rotJan[janela]) + "</div>", algum = false;
+            var h = '<div class="pos">' + pos(lat, lon) + (janela < 0 ? " · " + (window.FC_ALC_CP || 72) + " h" : " · 6 h até " + rotJan[janela]) + "</div>", algum = false;
             D.fontes.forEach(function (f) {
                 var v = janela < 0 ? valor(f.total, lat, lon) : (serie(f.serie, lat, lon) || [])[janela];
                 if (v == null) v = null; else algum = true;
@@ -919,7 +926,7 @@ async function montaComparacao(D, BASE, B, ctl) {
     $("cp-tab-ct").innerHTML = h + "</tbody>";
 
     // ---------- diagrama de desempenho: razão de sucesso (1 − FAR) × POD ----------
-    $("cp-rot-desemp").textContent = "total 72 h · grade " + D.grade_metricas;
+    $("cp-rot-desemp").textContent = "total " + (window.FC_ALC_CP || 72) + " h · grade " + D.grade_metricas;
     (function () {
         // isolinhas de CSI (POD = 1 / (1/CSI + 1 − 1/SR), de SR = CSI até 1) e viés de frequência (POD = b·SR)
         var tr = [], anot = [];
