@@ -216,224 +216,76 @@ window.AVALIACAO = {
       "lead": 6,
       "prev": "previsao/chuva6h_006.webp",
       "obs": "avaliacao/obs_006.webp",
-      "sat": {
-        "ch13_noaa": "avaliacao/sat_ch13_noaa_006.webp",
-        "airmass": "avaliacao/sat_airmass_006.webp",
-        "simplewv": "avaliacao/sat_simplewv_006.webp",
-        "swd": "avaliacao/sat_swd_006.webp",
-        "cpd": "avaliacao/sat_cpd_006.webp",
-        "wvd": "avaliacao/sat_wvd_006.webp",
-        "sod": "avaliacao/sat_sod_006.webp",
-        "swvd": "avaliacao/sat_swvd_006.webp"
-      }
+      "sat": {}
     },
     {
       "lead": 12,
       "prev": "previsao/chuva6h_012.webp",
       "obs": "avaliacao/obs_012.webp",
-      "sat": {
-        "true_color": "avaliacao/sat_true_color_012.webp",
-        "cpd": "avaliacao/sat_cpd_012.webp",
-        "swvd": "avaliacao/sat_swvd_012.webp"
-      }
+      "sat": {}
     },
     {
       "lead": 18,
       "prev": "previsao/chuva6h_018.webp",
       "obs": "avaliacao/obs_018.webp",
-      "sat": {
-        "ch13_noaa": "avaliacao/sat_ch13_noaa_018.webp",
-        "airmass": "avaliacao/sat_airmass_018.webp",
-        "simplewv": "avaliacao/sat_simplewv_018.webp",
-        "true_color": "avaliacao/sat_true_color_018.webp",
-        "swd": "avaliacao/sat_swd_018.webp",
-        "cpd": "avaliacao/sat_cpd_018.webp",
-        "wvd": "avaliacao/sat_wvd_018.webp",
-        "sod": "avaliacao/sat_sod_018.webp",
-        "swvd": "avaliacao/sat_swvd_018.webp"
-      }
+      "sat": {}
     },
     {
       "lead": 24,
       "prev": "previsao/chuva6h_024.webp",
       "obs": "avaliacao/obs_024.webp",
-      "sat": {
-        "ch13_noaa": "avaliacao/sat_ch13_noaa_024.webp",
-        "airmass": "avaliacao/sat_airmass_024.webp",
-        "simplewv": "avaliacao/sat_simplewv_024.webp",
-        "swd": "avaliacao/sat_swd_024.webp",
-        "cpd": "avaliacao/sat_cpd_024.webp",
-        "wvd": "avaliacao/sat_wvd_024.webp",
-        "sod": "avaliacao/sat_sod_024.webp",
-        "swvd": "avaliacao/sat_swvd_024.webp"
-      }
+      "sat": {}
     },
     {
       "lead": 30,
       "prev": "previsao/chuva6h_030.webp",
       "obs": "avaliacao/obs_030.webp",
-      "sat": {
-        "ch13_noaa": "avaliacao/sat_ch13_noaa_030.webp",
-        "airmass": "avaliacao/sat_airmass_030.webp",
-        "simplewv": "avaliacao/sat_simplewv_030.webp",
-        "swd": "avaliacao/sat_swd_030.webp",
-        "cpd": "avaliacao/sat_cpd_030.webp",
-        "wvd": "avaliacao/sat_wvd_030.webp",
-        "sod": "avaliacao/sat_sod_030.webp",
-        "swvd": "avaliacao/sat_swvd_030.webp"
-      }
+      "sat": {}
     },
     {
       "lead": 36,
       "prev": "previsao/chuva6h_036.webp",
       "obs": "avaliacao/obs_036.webp",
-      "sat": {
-        "ch13_noaa": "avaliacao/sat_ch13_noaa_036.webp",
-        "airmass": "avaliacao/sat_airmass_036.webp",
-        "simplewv": "avaliacao/sat_simplewv_036.webp",
-        "true_color": "avaliacao/sat_true_color_036.webp",
-        "swd": "avaliacao/sat_swd_036.webp",
-        "cpd": "avaliacao/sat_cpd_036.webp",
-        "wvd": "avaliacao/sat_wvd_036.webp",
-        "sod": "avaliacao/sat_sod_036.webp",
-        "swvd": "avaliacao/sat_swvd_036.webp"
-      }
+      "sat": {}
     },
     {
       "lead": 42,
       "prev": "previsao/chuva6h_042.webp",
       "obs": "avaliacao/obs_042.webp",
-      "sat": {
-        "true_color": "avaliacao/sat_true_color_042.webp",
-        "cpd": "avaliacao/sat_cpd_042.webp",
-        "swvd": "avaliacao/sat_swvd_042.webp"
-      }
+      "sat": {}
     },
     {
       "lead": 48,
       "prev": "previsao/chuva6h_048.webp",
       "obs": "avaliacao/obs_048.webp",
-      "sat": {
-        "ch13_noaa": "avaliacao/sat_ch13_noaa_048.webp",
-        "airmass": "avaliacao/sat_airmass_048.webp",
-        "simplewv": "avaliacao/sat_simplewv_048.webp",
-        "swd": "avaliacao/sat_swd_048.webp",
-        "cpd": "avaliacao/sat_cpd_048.webp",
-        "wvd": "avaliacao/sat_wvd_048.webp",
-        "sod": "avaliacao/sat_sod_048.webp",
-        "swvd": "avaliacao/sat_swvd_048.webp"
-      }
+      "sat": {}
     },
     {
       "lead": 54,
       "prev": "previsao/chuva6h_054.webp",
       "obs": "avaliacao/obs_054.webp",
-      "sat": {
-        "ch13_noaa": "avaliacao/sat_ch13_noaa_054.webp",
-        "airmass": "avaliacao/sat_airmass_054.webp",
-        "simplewv": "avaliacao/sat_simplewv_054.webp",
-        "swd": "avaliacao/sat_swd_054.webp",
-        "cpd": "avaliacao/sat_cpd_054.webp",
-        "wvd": "avaliacao/sat_wvd_054.webp",
-        "sod": "avaliacao/sat_sod_054.webp",
-        "swvd": "avaliacao/sat_swvd_054.webp"
-      }
+      "sat": {}
     },
     {
       "lead": 60,
       "prev": "previsao/chuva6h_060.webp",
       "obs": "avaliacao/obs_060.webp",
-      "sat": {
-        "ch13_noaa": "avaliacao/sat_ch13_noaa_060.webp",
-        "airmass": "avaliacao/sat_airmass_060.webp",
-        "simplewv": "avaliacao/sat_simplewv_060.webp",
-        "true_color": "avaliacao/sat_true_color_060.webp",
-        "swd": "avaliacao/sat_swd_060.webp",
-        "cpd": "avaliacao/sat_cpd_060.webp",
-        "wvd": "avaliacao/sat_wvd_060.webp",
-        "sod": "avaliacao/sat_sod_060.webp",
-        "swvd": "avaliacao/sat_swvd_060.webp"
-      }
+      "sat": {}
     },
     {
       "lead": 66,
       "prev": "previsao/chuva6h_066.webp",
       "obs": "avaliacao/obs_066.webp",
-      "sat": {
-        "ch13_noaa": "avaliacao/sat_ch13_noaa_066.webp",
-        "airmass": "avaliacao/sat_airmass_066.webp",
-        "simplewv": "avaliacao/sat_simplewv_066.webp",
-        "true_color": "avaliacao/sat_true_color_066.webp",
-        "swd": "avaliacao/sat_swd_066.webp",
-        "cpd": "avaliacao/sat_cpd_066.webp",
-        "wvd": "avaliacao/sat_wvd_066.webp",
-        "sod": "avaliacao/sat_sod_066.webp",
-        "swvd": "avaliacao/sat_swvd_066.webp"
-      }
+      "sat": {}
     },
     {
       "lead": 72,
       "prev": "previsao/chuva6h_072.webp",
       "obs": "avaliacao/obs_072.webp",
-      "sat": {
-        "ch13_noaa": "avaliacao/sat_ch13_noaa_072.webp",
-        "airmass": "avaliacao/sat_airmass_072.webp",
-        "simplewv": "avaliacao/sat_simplewv_072.webp",
-        "swd": "avaliacao/sat_swd_072.webp",
-        "cpd": "avaliacao/sat_cpd_072.webp",
-        "wvd": "avaliacao/sat_wvd_072.webp",
-        "sod": "avaliacao/sat_sod_072.webp",
-        "swvd": "avaliacao/sat_swvd_072.webp"
-      }
+      "sat": {}
     }
   ],
-  "produtos": [
-    {
-      "id": "ch13_noaa",
-      "nome": "Infravermelho (canal 13)",
-      "diurno": false
-    },
-    {
-      "id": "airmass",
-      "nome": "AirMass RGB",
-      "diurno": false
-    },
-    {
-      "id": "simplewv",
-      "nome": "Vapor d'água (Simple WV)",
-      "diurno": false
-    },
-    {
-      "id": "true_color",
-      "nome": "Cor real (True Color)",
-      "diurno": true
-    },
-    {
-      "id": "swd",
-      "nome": "SWD (Split Window)",
-      "diurno": false
-    },
-    {
-      "id": "cpd",
-      "nome": "CPD (fase da nuvem)",
-      "diurno": false
-    },
-    {
-      "id": "wvd",
-      "nome": "WVD (topos de nuvem)",
-      "diurno": false
-    },
-    {
-      "id": "sod",
-      "nome": "SOD (Split Ozone)",
-      "diurno": false
-    },
-    {
-      "id": "swvd",
-      "nome": "SWVD (Split Water Vapor)",
-      "diurno": false
-    }
-  ],
+  "produtos": [],
   "texto": [],
   "destaques": []
 };
