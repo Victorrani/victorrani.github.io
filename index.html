@@ -41,8 +41,12 @@
         .sobre .sobre-2 a { color: var(--destaque); text-decoration: none; font-weight: 500; }
         .sobre .sobre-2 a:hover { text-decoration: underline; }
 
+        /* foto (opcional): sem a imagem, a abertura fica igual */
+        .intro { display: flex; align-items: center; justify-content: space-between; gap: var(--e7); }
+        .foto { order: 1; width: 220px; flex: none; aspect-ratio: 236 / 280; object-fit: cover; border-radius: var(--raio); box-shadow: var(--sombra); }
+
         /* projetos */
-        .projetos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e5); padding-bottom: var(--e9); }
+        .projetos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e5); padding-bottom: var(--e7); }
         .projeto {
             display: flex; flex-direction: column; text-decoration: none; background: var(--superficie);
             border-radius: var(--raio); box-shadow: var(--sombra); overflow: hidden; transition: box-shadow .2s, transform .2s;
@@ -57,11 +61,34 @@
                 padding: 2px 10px; white-space: nowrap; }
         .seta { font-size: 14px; font-weight: 600; color: var(--destaque); white-space: nowrap; }
 
+        /* evolução dos modelos */
+        .evolucao { background: var(--superficie); border-radius: var(--raio); box-shadow: var(--sombra); padding: var(--e5); margin-bottom: var(--e8); }
+        .ev-topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--e2) var(--e5); margin-bottom: var(--e3); }
+        .ev-topo h2 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+        .ev-topo h2 small { display: block; font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--texto-2); }
+        .ev-legenda { display: flex; gap: var(--e4); font-size: 13px; font-weight: 500; color: var(--texto-2); }
+        .ev-legenda span { display: inline-flex; align-items: center; gap: 6px; }
+        .ev-legenda i { width: 16px; height: 3px; border-radius: 2px; background: var(--c); }
+        .ev-caixa { position: relative; }
+        .ev-caixa svg { display: block; width: 100%; height: 300px; overflow: visible; outline-offset: 4px; }
+        .ev-caixa text { font-size: 12px; fill: var(--texto-3); font-variant-numeric: tabular-nums; }
+        .ev-dica { position: absolute; top: 0; pointer-events: none; background: var(--superficie); border: 1px solid var(--linha); border-radius: 8px;
+                   box-shadow: var(--sombra); padding: 8px 12px; font-size: 13px; white-space: nowrap; }
+        .ev-dica .sem { color: var(--texto-2); margin-bottom: 4px; }
+        .ev-dica .lin { display: grid; grid-template-columns: 16px 1fr auto; align-items: center; gap: 8px; }
+        .ev-dica i { height: 3px; border-radius: 2px; background: var(--c); }
+        .ev-dica b { font-variant-numeric: tabular-nums; }
+        .ev-dica small { color: var(--texto-3); font-weight: 400; }
+        .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
         footer { border-top: 1px solid var(--linha); padding: var(--e6) 0 var(--e7); color: var(--texto-3); font-size: 13px; }
         footer a { color: var(--texto-2); }
 
         @media (max-width: 860px) {
             .projetos { grid-template-columns: 1fr; }
+            .intro { display: block; }
+            .foto { width: 140px; margin-top: var(--e7); }
+            .intro .foto + .sobre { padding-top: var(--e5); }
         }
         @media (max-width: 640px) {
             .conteiner { padding: 0 var(--e4); }
@@ -90,12 +117,17 @@
 </header>
 
 <main class="conteiner">
+    <div class="intro">
+    <!-- FOTO: salvar em img/victor.webp e tirar esta linha do comentário
+    <img class="foto" src="img/victor.webp" alt="Victor Ranieri">
+    -->
     <section class="sobre">
         <p>Sou Victor Ranieri, meteorologista formado pelo IAG/USP e mestrando no PGMET/CPTEC/INPE. Este site reúne meus projetos de meteorologia, feitos em Python e abertos para quem quiser usar.</p>
-        <p class="sobre-2">Disponível agora: previsão, avaliação e comparação de modelos (MONAN × GFS, verificados com o IMERG).
+        <p class="sobre-2">Disponível agora: previsão, avaliação e comparação de modelos (MONAN × GFS × ECMWF, verificados com o IMERG).
             O sat_goes ainda não está no site, mas já pode ser usado pelo <a href="https://github.com/Victorrani/sat_goes" target="_blank" rel="noopener">repositório no GitHub</a>.
             O Tropical e outros projetos em desenvolvimento entram aqui em breve.</p>
     </section>
+    </div>
 
     <section class="projetos">
         <a class="projeto" href="forecast.html">
@@ -120,13 +152,96 @@
             </div>
         </div>
     </section>
+
+    <section class="evolucao" id="evolucao" hidden>
+        <div class="ev-topo">
+            <h2>Evolução dos modelos <small>estatísticas em que cada um foi o melhor, por semana</small></h2>
+            <div class="ev-legenda" id="ev-legenda"></div>
+        </div>
+        <div class="ev-caixa" id="ev-caixa"></div>
+        <div class="so-leitor"><table id="ev-tabela"></table></div>
+    </section>
 </main>
 
 <footer>
     <div class="conteiner">© 2026 Victorrani Weather Center (VRWC) · <a href="mailto:victor.ranieri@inpe.br">victor.ranieri@inpe.br</a><span id="visitas" hidden> · Visitas: <span></span></span></div>
 </footer>
 
+<script src="forecast/ranking.js"></script>
 <script>
+// Evolução dos modelos: pontos do ranking de cada semana (8.comparacao_site.py).
+// As datas especiais ficam fora: têm outro alcance e se sobrepõem à semana.
+(function () {
+    var R = (window.RANKING || []).filter(function (r) { return !r.especial; }).slice(-26);
+    if (R.length < 2) return;
+    var COR = { MONAN: "#2457c5", GFS: "#c2571a", ECMWF: "#0f8a6d" }, M = [];
+    R.forEach(function (r) { Object.keys(r.pontos).forEach(function (m) { if (M.indexOf(m) < 0) M.push(m); }); });
+    function $(id) { return document.getElementById(id); }
+    function cor(m) { return COR[m] || "#7a5bb5"; }
+    function pts(r, m) { return r.pontos[m] == null ? null : r.pontos[m]; }
+    function num(v) { return String(Math.round(v * 10) / 10).replace(".", ","); }
+    function sem(r) { return r.semana; }
+    function data(r) { return r.rodada.slice(8, 10) + "/" + r.rodada.slice(5, 7); }
+    var caixa = $("ev-caixa"), foco = -1;
+    $("evolucao").hidden = false;
+    $("ev-legenda").innerHTML = M.map(function (m) { return '<span><i style="--c:' + cor(m) + '"></i>' + m + "</span>"; }).join("");
+    $("ev-tabela").innerHTML = "<caption>Estatísticas em que cada modelo foi o melhor</caption><tr><th>Semana</th>" +
+        M.map(function (m) { return "<th>" + m + "</th>"; }).join("") + "<th>Total</th></tr>" + R.map(function (r) {
+            return "<tr><th>" + sem(r) + "</th>" + M.map(function (m) { return "<td>" + (r.pontos[m] == null ? "–" : num(r.pontos[m])) + "</td>"; }).join("") + "<td>" + r.total + "</td></tr>";
+        }).join("");
+    var svg, dica, X, Y, H = 300, topo = 12, base = H - 28, esq = 28, dir = 24;
+    var teto = Math.max.apply(null, [18].concat(R.map(function (r) { return r.total; })));   // 18 com todos os limiares
+    function desenha() {
+        var W = caixa.clientWidth;
+        X = function (i) { return esq + 24 + (W - esq - dir - 32) * i / (R.length - 1); };
+        Y = function (v) { return base - (base - topo) * v / teto; };
+        var h = '<svg viewBox="0 0 ' + W + " " + H + '" tabindex="0" role="img" aria-label="Evolução semanal dos modelos">';
+        for (var v = 0; v <= teto; v += 3)
+            h += '<line x1="' + esq + '" x2="' + (W - dir) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="' + (v ? "#e3e3dd" : "#c8c8c2") + '"/>' +
+                 '<text x="' + (esq - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v + "</text>";
+        var passo = Math.ceil(R.length / Math.max(2, Math.floor((W - esq) / 72)));
+        R.forEach(function (r, i) {
+            if ((R.length - 1 - i) % passo) return;
+            h += '<text x="' + X(i) + '" y="' + (base + 18) + '" text-anchor="middle">' + sem(r) + "</text>";
+        });
+        h += '<line id="ev-guia" y1="' + topo + '" y2="' + base + '" stroke="#8d8d86" visibility="hidden"/>';
+        M.forEach(function (m) {
+            var d = "", solto = true;
+            R.forEach(function (r, i) { var v = pts(r, m); if (v == null) { solto = true; return; } d += (solto ? "M" : "L") + X(i).toFixed(1) + " " + Y(v).toFixed(1); solto = false; });
+            h += '<path d="' + d + '" fill="none" stroke="' + cor(m) + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+            R.forEach(function (r, i) { var v = pts(r, m); if (v != null) h += '<circle cx="' + X(i) + '" cy="' + Y(v) + '" r="4.5" fill="' + cor(m) + '" stroke="#fff" stroke-width="2"/>'; });
+        });
+        caixa.innerHTML = h + '</svg><div class="ev-dica" hidden></div>';
+        svg = caixa.firstChild; dica = caixa.lastChild;
+        svg.onpointermove = svg.onpointerdown = function (e) {
+            var x = e.clientX - svg.getBoundingClientRect().left;
+            mostra(Math.max(0, Math.min(R.length - 1, Math.round((x - X(0)) / (X(1) - X(0))))));
+        };
+        svg.onpointerleave = function (e) { if (e.pointerType === "mouse") some(); };
+        svg.onblur = some;
+        svg.onfocus = function () { if (foco < 0 && svg.matches(":focus-visible")) mostra(R.length - 1); };
+        svg.onkeydown = function (e) {
+            var p = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+            if (p) { e.preventDefault(); mostra(Math.max(0, Math.min(R.length - 1, (foco < 0 ? R.length - 1 : foco) + p))); }
+        };
+    }
+    function some() { foco = -1; dica.hidden = true; $("ev-guia").setAttribute("visibility", "hidden"); }
+    function mostra(i) {
+        foco = i;
+        var r = R[i], g = $("ev-guia"), x = X(i);
+        g.setAttribute("x1", x); g.setAttribute("x2", x); g.setAttribute("visibility", "visible");
+        dica.innerHTML = '<div class="sem">' + sem(r) + " · " + data(r) + "</div>" + r.ordem.map(function (m) {
+            return '<div class="lin"><i style="--c:' + cor(m) + '"></i><span>' + m + "</span><b>" + num(r.pontos[m]) + " <small>de " + r.total + "</small></b></div>";
+        }).join("");
+        dica.hidden = false;
+        var w = dica.offsetWidth, W = caixa.clientWidth;
+        dica.style.left = Math.max(0, x + 12 + w > W ? x - 12 - w : x + 12) + "px";
+    }
+    desenha();
+    var largura = caixa.clientWidth;
+    addEventListener("resize", function () { if (caixa.clientWidth !== largura) { largura = caixa.clientWidth; foco = -1; desenha(); } });
+})();
+
 // total do GoatCounter; se não responder, o rodapé fica sem o número
 fetch("https://victorrani.goatcounter.com/counter/TOTAL.json")
     .then(r => r.ok ? r.json() : Promise.reject(r.status))

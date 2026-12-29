@@ -203,7 +203,7 @@
         .cp-serie-caixa { margin-top: var(--e4); padding: var(--e4); }
         .cp-serie-caixa h3 span { color: var(--texto-3); font-weight: 500; }
         #cp-serie { width: 100%; height: 320px; }
-        .cp-duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: var(--e4); align-items: start; }
+        .cp-duas { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e4); align-items: start; }
         .cp-coluna { display: grid; gap: var(--e4); }
         #painel-comparacao .cp-cartao h3 { padding: var(--e3) var(--e4) 0; margin: 0; }
         #painel-comparacao .cp-cartao h3 small { color: var(--texto-3); font-weight: 500; }
@@ -229,7 +229,8 @@
         @media (max-width: 860px) { .cp-par { grid-template-columns: 1fr; } }
         .cp-mode .rotulo { padding: var(--e3) var(--e4); font-size: 13px; font-weight: 700; border-bottom: 1px solid var(--linha); }
         .cp-mode img { width: 100%; }
-        @media (max-width: 860px) { .cp-duas { grid-template-columns: 1fr; } }
+        #painel-comparacao .cp-duas .cp-coluna { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e4); align-items: start; }
+        @media (max-width: 860px) { #painel-comparacao .cp-duas .cp-coluna { grid-template-columns: minmax(0, 1fr); } }
         @media (max-width: 640px) { #cp-mapa { aspect-ratio: 4 / 5; } }
 
         [hidden] { display: none !important; }
@@ -374,9 +375,9 @@
 
     <!-- ================= COMPARAÇÃO ================= -->
     <div id="painel-comparacao" hidden>
-        <p class="intro texto-aba">MONAN (5 km), GFS (0,25°) e IMERG (0,1°) lado a lado. Os mapas estão na grade de cada fonte;
-            as estatísticas, o diagrama de desempenho e os objetos usam os três campos na grade de 0,25° do GFS, para a comparação ser justa.
-            O ranking conta em quantas métricas cada modelo foi o melhor.</p>
+        <p class="intro texto-aba">MONAN (5 km), GFS (0,25°), ECMWF (0,25°) e IMERG (0,1°) lado a lado. Os mapas estão na grade de cada fonte;
+            as estatísticas, o diagrama de desempenho e os objetos usam todos os campos na grade de 0,25°, para a comparação ser justa.
+            O ranking conta em quantas métricas cada modelo foi o melhor. Dados do ECMWF: <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank" rel="noopener">Open Data</a>, CC BY 4.0.</p>
         <div class="cp-carregando" id="cp-carregando">Carregando…</div>
         <div id="cp-conteudo" hidden>
             <section class="secao">
@@ -675,7 +676,7 @@ function carregaComparacao(semana) {
 
 async function montaComparacao(D, BASE, B, ctl) {
     var E = D.extent, bounds = [[E[2], E[0]], [E[3], E[1]]], S = D.score, M = D.modelos;
-    var COR = { IMERG: "#1c1c1a", MONAN: "#2457c5", GFS: "#c2571a" };
+    var COR = { IMERG: "#1c1c1a", MONAN: "#2457c5", GFS: "#c2571a", ECMWF: "#0f8a6d" };
     function cor(id) { return COR[id] || "#7a5bb5"; }
     function bol(id) { return '<span class="cp-bolinha" style="--c:' + cor(id) + '"></span>'; }
     function fx(v, n) { return v == null || isNaN(v) ? "–" : v.toFixed(n).replace(".", ",").replace("-", "−"); }
@@ -715,34 +716,13 @@ async function montaComparacao(D, BASE, B, ctl) {
 
     $("cp-carregando").hidden = true; $("cp-conteudo").hidden = false;
 
-    // ---------- ranking: 1 ponto por métrica vencida (empate divide; desempate: interesse do MODE) ----------
+    // ---------- ranking: calculado no 8.comparacao_site.py (pontuar), o mesmo do gráfico da home ----------
     function bomFbias(v) { return v > 0 ? -Math.abs(Math.log(v)) : -9; }
-    var criterios = [];
-    function crit(f, bom) { criterios.push(function (m) { var v = f(S[m]); return v == null ? null : bom(v); }); }
-    crit(function (s) { return s.bias; }, function (v) { return -Math.abs(v); });
-    crit(function (s) { return s.rmse; }, function (v) { return -v; });
-    D.limiares.forEach(function (l) {
-        if (M.some(function (m) { return !S[m].ct[l] || S[m].ct[l].pouco; })) return;   // limiar com poucos pontos não conta
-        crit(function (s) { return s.ct[l].csi; }, function (v) { return v; });
-        crit(function (s) { return s.ct[l].fbias; }, bomFbias);
-        crit(function (s) { return s.ct[l].gss; }, function (v) { return v; });
-    });
-    if (M.some(function (m) { return S[m].mode && (S[m].mode.n_prev || S[m].mode.n_obs); }))
-        crit(function (s) { return s.mode && s.mode.valor; }, function (v) { return v; });
-    var pontos = {};
-    M.forEach(function (m) { pontos[m] = 0; });
-    criterios.forEach(function (c) {
-        var b = M.map(c), ok = b.filter(function (x) { return x != null; });
-        if (!ok.length) return;
-        var mx = Math.max.apply(null, ok), vence = M.filter(function (m, i) { return b[i] === mx; });
-        vence.forEach(function (m) { pontos[m] += 1 / vence.length; });
-    });
-    function interesse(m) { return (S[m].mode && S[m].mode.valor) || 0; }
-    var ordem = M.slice().sort(function (a, b) { return pontos[b] - pontos[a] || interesse(b) - interesse(a); });
+    var pontos = D.ranking.pontos, ordem = D.ranking.ordem;
     $("cp-ranking").innerHTML = ordem.map(function (m, i) {
         return '<div class="cp-lugar' + (i === 0 ? " primeiro" : "") + '"><span class="n">' + (i + 1) + "º</span>" +
             '<span class="mod">' + bol(m) + m + "</span>" +
-            '<span class="val">' + String(Math.round(pontos[m] * 10) / 10).replace(".", ",") + "<small> de " + criterios.length + "</small></span></div>";
+            '<span class="val">' + String(Math.round(pontos[m] * 10) / 10).replace(".", ",") + "<small> de " + D.ranking.total + "</small></span></div>";
     }).join("");
 
     // ---------- legenda ----------
@@ -903,9 +883,10 @@ async function montaComparacao(D, BASE, B, ctl) {
     function celulas(vals, bom, fmt, pouco, sep) {
         var b = vals.map(function (v) { return v == null ? null : bom(v); });
         var ok = b.filter(function (x) { return x != null; }), mx = Math.max.apply(null, ok), mn = Math.min.apply(null, ok);
+        var zerou = !vals.some(function (v) { return v; });   // todos zeraram: não há melhor
         return vals.map(function (v, i) {
-            var t = b[i] == null ? 0 : (mx === mn ? 1 : (b[i] - mn) / (mx - mn));
-            var cls = (b[i] != null && b[i] === mx && ok.length > 1 ? "melhor" : "") + (pouco && pouco[i] ? " pouco" : "") + (sep && i === 0 ? " sep" : "");
+            var t = b[i] == null || zerou ? 0 : (mx === mn ? 1 : (b[i] - mn) / (mx - mn));
+            var cls = (b[i] != null && b[i] === mx && ok.length > 1 && !zerou ? "melhor" : "") + (pouco && pouco[i] ? " pouco" : "") + (sep && i === 0 ? " sep" : "");
             return '<td class="' + cls + '" style="background:' + mistura(0.08 + 0.85 * t) + ";color:" + (t > 0.55 ? "#fff" : "#1c1c1a") + '">' + fmt(v) + "</td>";
         }).join("");
     }
@@ -914,8 +895,11 @@ async function montaComparacao(D, BASE, B, ctl) {
         "<tr><th>BIAS <small>mm</small></th>" + celulas(M.map(function (m) { return S[m].bias; }), function (v) { return -Math.abs(v); }, function (v) { return sinal(v, 1); }) + "</tr>" +
         "<tr><th>RMSE <small>mm</small></th>" + celulas(M.map(function (m) { return S[m].rmse; }), function (v) { return -v; }, function (v) { return fx(v, 1); }) + "</tr></tbody>";
     $("cp-rot-tab-mode").textContent = "≥ " + D.limiar_mode + " mm";
+    // sem objeto observado, quem também não previu nenhum acertou (como no ranking)
+    var CERTO = 2, vMode = M.map(function (m) { var md = S[m].mode; return md && !md.n_prev && !md.n_obs ? CERTO : md && md.valor; });
+    if (vMode.every(function (v) { return v === CERTO; })) vMode = M.map(function () { return null; });
     $("cp-tab-mode").innerHTML = cab +
-        "<tr><th>Interesse total médio</th>" + celulas(M.map(function (m) { return S[m].mode && S[m].mode.valor; }), function (v) { return v; }, function (v) { return fx(v, 2); }) + "</tr>" +
+        "<tr><th>Interesse total médio</th>" + celulas(vMode, function (v) { return v; }, function (v) { return v === CERTO ? "–" : fx(v, 2); }) + "</tr>" +
         "<tr><th>Objetos <small>prev. / obs.</small></th>" + M.map(function (m) { var md = S[m].mode; return "<td>" + (md ? md.n_prev + " / " + md.n_obs : "–") + "</td>"; }).join("") + "</tr></tbody>";
     var MET = [["CSI", function (v) { return v; }], ["FBIAS", bomFbias], ["GSS", function (v) { return v; }]];
     var h = '<thead><tr class="metr"><th></th>' + MET.map(function (mt) { return '<th class="sep" colspan="' + M.length + '">' + mt[0] + "</th>"; }).join("") + "</tr>";
