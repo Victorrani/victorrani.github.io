@@ -73,6 +73,7 @@
             nav a { font-size: 13px; white-space: nowrap; }
         }
     </style>
+    <script data-goatcounter="https://victorrani.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 
@@ -122,8 +123,20 @@
 </main>
 
 <footer>
-    <div class="conteiner">© 2026 Victorrani Weather Center (VRWC) · <a href="mailto:victor.ranieri@inpe.br">victor.ranieri@inpe.br</a></div>
+    <div class="conteiner">© 2026 Victorrani Weather Center (VRWC) · <a href="mailto:victor.ranieri@inpe.br">victor.ranieri@inpe.br</a><span id="visitas" hidden> · Visitas: <span></span></span></div>
 </footer>
+
+<script>
+// total do GoatCounter; se não responder, o rodapé fica sem o número
+fetch("https://victorrani.goatcounter.com/counter/TOTAL.json")
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(d => {
+        const v = document.getElementById("visitas");
+        v.querySelector("span").textContent = d.count;
+        v.hidden = false;
+    })
+    .catch(() => {});
+</script>
 
 </body>
 </html>
