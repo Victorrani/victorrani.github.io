@@ -610,8 +610,8 @@ function iniciar() {
     // ---------- cabeçalho e abas ----------
     var NOME_ABA = { previsao: "Previsão", avaliacao: "Avaliação", comparacao: "Comparação" };
     function cabecalho(M, tipo) {
-        var w = (window.SEMANAS || []).filter(function (x) { return x.semana === M.semana; })[0] || {}, sem = M.semana.split("-S");
-        document.getElementById("sobretitulo").textContent = NOME_ABA[tipo] + " · " + (w.nome || M.nome || "semana " + sem[1] + " de " + sem[0]);
+        var w = (window.SEMANAS || []).filter(function (x) { return x.semana === M.semana; })[0] || {};
+        document.getElementById("sobretitulo").textContent = NOME_ABA[tipo] + " · " + (w.nome || M.nome || "semana " + M.semana.slice(2).replace("-", ""));
     }
     var atual = "previsao";
     function abre(n) {
@@ -637,10 +637,10 @@ function iniciar() {
     var ss = document.getElementById("sel-semana"), esc = window.FC_ESCOLHA || {};
     var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Semana atual"; ss.appendChild(o0);
     (window.SEMANAS || []).forEach(function (w) {
-        var o = document.createElement("option"), r = new Date(w.rodada), sem = w.semana.split("-S");
+        var o = document.createElement("option"), r = new Date(w.rodada);
         o.value = w.semana;
         var fim = dm(new Date(r.getTime() + ((w.alcance || 72) - 24) * 3600e3));
-        o.textContent = (w.nome || "Semana " + sem[1]) + " · " + dm(r) + " a " + fim + (w.avaliacao || w.nome ? "" : " (sem avaliação)");
+        o.textContent = (w.nome || w.semana.slice(2).replace("-", "")) + " · " + dm(r) + " a " + fim + (w.avaliacao || w.nome ? "" : " (sem avaliação)");
         ss.appendChild(o);
     });
     ss.value = esc.semana || "";

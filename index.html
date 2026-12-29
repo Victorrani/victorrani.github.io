@@ -180,7 +180,7 @@
     function cor(m) { return COR[m] || "#7a5bb5"; }
     function pts(r, m) { return r.pontos[m] == null ? null : r.pontos[m]; }
     function num(v) { return String(Math.round(v * 10) / 10).replace(".", ","); }
-    function sem(r) { return r.semana; }
+    function sem(r) { return r.semana.slice(2).replace("-", ""); }   // 2026-S52 -> 26S52
     function data(r) { return r.rodada.slice(8, 10) + "/" + r.rodada.slice(5, 7); }
     var caixa = $("ev-caixa"), foco = -1;
     $("evolucao").hidden = false;
@@ -199,7 +199,7 @@
         for (var v = 0; v <= teto; v += 3)
             h += '<line x1="' + esq + '" x2="' + (W - dir) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="' + (v ? "#e3e3dd" : "#c8c8c2") + '"/>' +
                  '<text x="' + (esq - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v + "</text>";
-        var passo = Math.ceil(R.length / Math.max(2, Math.floor((W - esq) / 72)));
+        var passo = Math.ceil(R.length / Math.max(2, Math.floor((W - esq) / 48)));
         R.forEach(function (r, i) {
             if ((R.length - 1 - i) % passo) return;
             h += '<text x="' + X(i) + '" y="' + (base + 18) + '" text-anchor="middle">' + sem(r) + "</text>";
